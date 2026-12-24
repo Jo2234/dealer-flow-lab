@@ -5,6 +5,7 @@ from scipy.stats import norm
 from prices import DER, RAW, ROOT, yahoo, cboe
 from calendar_opex import opex_dates, sessions
 from signals import daily, ns, END
+from exposures import last_session
 RNG = np.random.default_rng(20261224)
 
 def ols(y, X, lags=None, cluster=None):
@@ -31,7 +32,7 @@ def cost(x, trips, sign=1):
 def weekly(d, a, b):
     ses = sessions(a, b); op = opex_dates(ses)
     w = d.r.loc[a:b].dropna(); w = w[w.index <= END].groupby(w.index[w.index <= END].to_period("W-SUN")).sum(min_count=1)
-    if END.dayofweek < 4 and w.index[-1] == END.to_period("W-SUN"): w = w.iloc[:-1]
+    if END.day_of_week < 4 and w.index[-1] == END.to_period("W-SUN"): w = w.iloc[:-1]
     o = op.to_period("W-SUN")
     return w, w.index.isin(o), w.index.isin(o + 1), o
 
@@ -152,10 +153,12 @@ def pin_rows(t, win=0.015):
     days["prev"] = [ses[ses.get_loc(x) - 1] for x in days.d]
     days["S0"], days["S1"] = s.close.reindex(days.prev).to_numpy(), s.close.reindex(days.d).to_numpy()
     con.register("days", days.assign(d=days.d.astype("datetime64[us]"), e=days.e.astype("datetime64[us]"), prev=days.prev.astype("datetime64[us]")))
-    # listed expiry was the Saturday after OPEX until 2015
+    # listed expiry was the Saturday after OPEX until 2015; map every listed date to its last session
+    ex = con.sql(f"select distinct expiration x from '{RAW}/opt/{t}_options.parquet'").df()
+    ex["e"] = last_session(ex.x, sessions("2008-01-01", "2026-12-31")).astype("datetime64[us]"); con.register("ex", ex)
     q = con.sql(f"""select y.d, y.e, y.j, y.S0, y.S1, o.strike k, sum(o.open_interest) oi
-      from days y join '{RAW}/opt/{t}_options.parquet' o on o.date = y.d
-       and o.expiration between y.e and y.e + interval 1 day and abs(o.strike/y.S0-1) <= {win}
+      from days y join ex on ex.e = y.e join '{RAW}/opt/{t}_options.parquet' o on o.date = y.d
+       and o.expiration = ex.x and abs(o.strike/y.S0-1) <= {win}
       group by all""").df()
     q = q.sort_values(["d", "oi", "k"], ascending=[True, False, True]).drop_duplicates("d")
     sd = np.log(s.close).diff().rolling(20).std()
