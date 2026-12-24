@@ -21,6 +21,12 @@ def path(t): return RAW / f"opt/{t}_options.parquet"
 def sessions():
     return mcal.get_calendar("NYSE").schedule("2007-12-01", "2026-12-31").index.as_unit("ns")
 
+def last_session(e, ses):
+    u = pd.DatetimeIndex(e.unique()).as_unit("ns")
+    i = ses.searchsorted(u, side="right") - 1
+    m = pd.Series(np.where(u <= ses[-1], ses[np.clip(i, 0, None)], u), index=u)
+    return pd.to_datetime(e.map(m)).dt.as_unit("ns")
+
 def spot_series(t):
     d = pd.read_parquet(RAW / f"opt/{t}_underlying.parquet")
     d.index = pd.to_datetime(d.date).dt.as_unit("ns")
@@ -47,6 +53,7 @@ def year(arg):
     if not len(x): return None
     x["d"] = pd.to_datetime(x.d).dt.as_unit("ns"); x["e"] = pd.to_datetime(x.e).dt.as_unit("ns")
     ses = sessions(); x = x[x.d.isin(ses)]
+    x["e"] = last_session(x.e, ses)      # Saturday- or holiday-dated expiries die at the prior session
     x["S"] = x.d.map(spot_series(t))
     nxt = pd.Series(ses[1:], index=ses[:-1])
     dt = (x.d.map(nxt) - x.d).dt.days.to_numpy() / 365
