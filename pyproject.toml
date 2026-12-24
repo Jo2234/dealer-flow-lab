@@ -1,0 +1,8 @@
+[project]
+name = "dealer-flow-lab"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["numpy","pandas","scipy","pyarrow","duckdb","statsmodels","pytest","pandas-market-calendars"]
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
