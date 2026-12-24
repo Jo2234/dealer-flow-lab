@@ -1,0 +1,14 @@
+{
+ "H4 finds a planted effect": {
+  "0 bp per sd": 0.03333333333333333,
+  "3 bp per sd": 0.5733333333333334,
+  "5 bp per sd": 0.9533333333333334,
+  "8 bp per sd": 1.0
+ },
+ "H1 finds a planted effect": {
+  "0 bp per week": 0.02666666666666667,
+  "25 bp per week": 0.22,
+  "50 bp per week": 0.7666666666666667,
+  "75 bp per week": 1.0
+ }
+}

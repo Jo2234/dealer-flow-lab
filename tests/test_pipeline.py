@@ -47,3 +47,20 @@ def test_signals_do_not_change_when_the_future_is_deleted(monkeypatch):
     assert len(cols) >= 12 and b.notna().sum().min() > 1000
     # adjusted close/ADV do not enter with future info
     pd.testing.assert_frame_equal(a, b, rtol=1e-9)
+
+def test_two_implementations_agree():
+    import json
+    from prices import ROOT
+    for k, v in json.load(open(ROOT / "results/independent.json")).items():
+        a = v["first"]
+        assert a["lo"] < v["est"] < a["hi"] and v["lo"] < a["est"] < v["hi"], k   # each inside the other's interval
+        assert (a["lo"] * a["hi"] > 0) == (v["lo"] * v["hi"] > 0), k                # same conclusion about zero
+
+def test_verdict_rules():
+    from verdicts import decide
+    v = dict(claim_sign=1, sesoi=3, kill={}, holm=.5, p=.2, est=.4, lo=-2, hi=2.7)
+    assert decide("x", v)[0].startswith("Ruled out")
+    assert decide("x", {**v, "hi": 3.1})[0] == "Inconclusive"
+    assert decide("x", {**v, "holm": .01, "est": -4})[0] == "Reversed"
+    bad = {"halves": [1, 2], "lag": dict(est=1, p=.3)}
+    assert decide("x", {**v, "holm": .01, "est": 4, "kill": bad})[0] == "Detected, not attributable"

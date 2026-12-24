@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dealer flow claims, tested</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--mut:#666;--line:#e6e6e6;--soft:#f5f5f4;--s1:#257de0;--s2:#f47230;--gray:#b4b4b0;--good:#006c10}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#efefef;--mut:#9c9c9c;--line:#333;--soft:#232323;--s1:#338ced;--s2:#e76624;--gray:#666;--good:#3cc552}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:56px 20px 96px}h1{font-size:34px;line-height:1.2;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:23px;line-height:1.3;margin:64px 0 8px;text-wrap:balance}h3{font-size:16px;margin:28px 0 2px}p{margin:0 0 14px}.mut,figcaption{color:var(--mut);font-size:14.5px}
+figure{margin:22px 0}figcaption{margin-top:8px}svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--mut);font:13px system-ui,-apple-system,sans-serif}svg .k{fill:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.wrap{overflow-x:auto}
+.row{cursor:pointer}.hit{fill:var(--ink);fill-opacity:0}.row:hover .hit,.row:focus-visible .hit,.row[aria-pressed=true] .hit{fill-opacity:.07}.row:focus{outline:none}.row:focus-visible .hit{stroke:var(--s1)}
+#detail{background:var(--soft);border-radius:10px;padding:18px 20px;margin-top:10px;min-height:250px}#detail h3{margin-top:0}#detail dl{display:grid;grid-template-columns:110px 1fr;gap:5px 12px;margin:10px 0 0;font-size:15px}dt{color:var(--mut)}dd{margin:0}
+button{font:inherit;font-size:14.5px;color:var(--ink);background:var(--bg);border:1px solid var(--gray);border-radius:8px;padding:7px 13px;min-height:40px;cursor:pointer}button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:14px 0}.ctl label{font-size:14.5px;display:flex;gap:8px;align-items:center}input[type=range]{width:150px;accent-color:var(--s1)}output{font-variant-numeric:tabular-nums}
+.read{font-size:15px;min-height:52px}#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:7px 10px;border-radius:7px;max-width:260px;opacity:0;z-index:9}code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px}
+@media(max-width:560px){h1{font-size:28px}#detail dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}#detail{min-height:380px}}
+</style></head><body><main>
+<h1>I tested eight dealer flow claims. One held up.</h1>
+<p>Vanna rallies, charm into OPEX, gamma pinning. The mechanics are real option maths. The question is whether they predict anything once you write the test down first.</p>
+<p>The survivor: high dealer gamma is followed by calmer days, beyond what VIX already tells you. It says nothing about direction. None of the claims about direction passed.</p>
+
+<h2>All eight, on one scale</h2>
+<p>Each result is divided by the smallest size I said would matter, fixed before running anything. Zero means no effect. One means just big enough to care about. Lines are 95% intervals.</p>
+<figure><div id="forest"></div><figcaption>Right is the direction the claim predicts. Select a row for the details.</figcaption></figure>
+<div id="detail" aria-live="polite"></div>
+<p style="margin-top:22px"><strong>Ruled out</strong> means the interval excludes a size worth caring about. <strong>Inconclusive</strong> means it does not. Those are different answers, and with only 215 OPEX weeks since 2009, some questions stay open.</p>
+
+<h2>The one that survived: gamma and volatility</h2>
+<p id="gexp"></p>
+<div class="ctl" role="group" aria-label="Chart view"><button id="bAdj" aria-pressed="true">After VIX and past volatility</button><button id="bRaw" aria-pressed="false">Raw</button></div>
+<figure><div id="gex"></div><figcaption id="gexcap"></figcaption></figure>
+<h3>Trying to kill it</h3>
+<p>Signed gamma could be price history in disguise. After a rally, price sits near the call strikes, and calm follows rallies anyway. So I built a ghost book: fake open interest that knows past prices and the usual shape of the options book, but no real positions after 2017.</p>
+<figure><div id="atk"></div><figcaption>Change in next-day volatility per 1 sd of GEX, 2018 onward. Closer to zero means weaker. Each row adds controls to the starting model.</figcaption></figure>
+<p id="atkp"></p>
+
+<h2>The vanna rally chart is mostly just VIX</h2>
+<p>The popular chart shows the market rising on days when falling IV should make dealers buy. It looks convincing. But IV and price move together every day, with or without dealers.</p>
+<p>So I shuffled the vanna exposure randomly across dates and redrew it 1,000 times.</p>
+<figure><div id="van"></div><figcaption>Share of same-day SPY moves explained, 2009 to 2025.</figcaption></figure>
+<p>Real exposure did worse than random exposure. The VIX change alone did best. As a forecast of the next five days, vanna flow was inconclusive.</p>
+
+<h2>Find an era where OPEX works</h2>
+<p>The published OPEX effect used data up to 2008. Pick any window and see what the week of expiration and the week after did, compared with all other weeks.</p>
+<div class="ctl"><label for="y0">From <input id="y0" type="range" min="1983" max="2026" value="2009"><output id="o0"></output></label><label for="y1">to <input id="y1" type="range" min="1983" max="2026" value="2026"><output id="o1"></output></label></div>
+<div class="ctl"><button id="hunt">Find the window that flatters the claim most</button><button id="reset">Back to 2009 to 2026</button></div>
+<figure><div id="era"></div><figcaption>S&amp;P 500 weekly return minus other weeks, in basis points, without dividends. Simple 95% intervals.</figcaption></figure>
+<p class="read" id="eraread" aria-live="polite"></p>
+
+<h2>Nobody outside can see the dealer sign</h2>
+<p>Every free gamma number assumes dealers are long all calls and short all puts. Real positions cost money. The closest free check is the CFTC report of dealer futures holdings.</p>
+<p id="cftc"></p>
+<p>So the GEX result is a forecast that works. It is not proof that dealer hedging causes it.</p>
+
+<h2>What I would not claim</h2>
+<ul><li>That this makes money. I tested whether GEX predicts volatility, not whether options misprice it.</li>
+<li>Anything about same-day options intraday. No free history supports it.</li>
+<li>That pinning is false for single stocks. I only had SPY, QQQ and IWM.</li>
+<li>That the last half hour claim is wrong. There were 147 negative gamma days after the paper's sample. The estimate is about a quarter of the published size, and the interval barely includes it.</li>
+<li>That the option data has a perfect pedigree. It is a public mirror whose original source was never documented. Its open interest passed the checks I could run.</li></ul>
+
+<h2>How it was done</h2>
+<p>Hypotheses, sample dates, costs and pass rules were committed to git before any signal met any outcome. Holm correction covers all eight tests. Five were then rewritten from the document with different prices, greeks and error estimates.</p>
+<div class="wrap"><table id="tab"></table></div>
+<p style="margin-top:18px" id="known"></p>
+<p class="mut">Sources: public SPY, QQQ and IWM option chains, SqueezeMetrics GEX, Cboe volatility indices, Yahoo prices, HistData minute bars, CFTC. Built with Claude as the research agent. Lab notes, not financial advice.</p>
+</main><div id="tip" role="status"></div>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
+const INFO={H1:["OPEX week drifts up","Charm and hedge unwinds lift the market into monthly expiration.","Stivers & Sun 2013, and most OPEX commentary","OPEX weeks minus ordinary weeks, SPY, 2009 to 2026"],
+H2:["Week after OPEX is weak","Once supportive flows expire, the market enters a window of weakness.","Cem Karsan and others","The week after OPEX minus ordinary weeks, 2009 to 2026"],
+H3:["Vanna rally","Falling IV forces dealers to buy back hedges, which carries the market up.","SpotGamma and others","Next five days on that day's vanna flow, with return and VIX controls, 2009 to 2025"],
+H4:["Charm drift","Time decay forces dealers to buy, and you can compute how much in advance.","SpotGamma, Volland","Next-day return on expected charm buying, 2009 to 2025"],
+H5:["High gamma, calmer market","When dealers are long gamma their hedging leans against moves.","SqueezeMetrics 2017","Next-day volatility on GEX, after past volatility and VIX, 2018 to 2026"],
+H6:["Last half hour follows the day","When dealers are short gamma, late hedging extends the day's move.","Baltussen et al. 2021","15:30 to 16:00 return on the day so far, negative gamma days, June 2020 to 2025"],
+H7:["Pinning at expiration","Price gets pulled to the strike with the most open interest.","Ni et al. 2005, for stocks","Distance from the biggest strike on OPEX versus the nine days before, SPY, QQQ, IWM"],
+H8:["Overnight drift","Charm and vanna flows are why returns come overnight.","Practitioner blogs","Overnight return on expected charm buying, 2009 to 2025"]};
+const UN={"bp/week":["bp a week",0],"bp per sd":["bp per sd",1],"% vol per sd":["% volatility per sd",1],"slope":["slope",3],"daily sd":["daily sd",3]};
+const sg=(x,d)=>+Math.abs(x).toFixed(d)===0?(0).toFixed(d):(x<0?"\u2212":x>0?"+":"")+Math.abs(x).toFixed(d);
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e}
+function svg(id,h){const b=$(id),W=Math.max(300,Math.min(720,b.clientWidth));b.innerHTML="";const s=el(b,"svg",{viewBox:`0 0 ${W} ${h}`,role:"img"});return[s,W]}
+const tip=$("tip");function hover(e,html){const show=v=>{tip.textContent=html;tip.style.opacity=1;const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,Math.max(8,v.clientX+12))+"px";tip.style.top=Math.max(8,v.clientY-r.height-12)+"px"};e.addEventListener("pointermove",show);e.addEventListener("pointerleave",()=>tip.style.opacity=0)}
+const SHORT={"Ruled out at the size that matters":"Ruled out","Supported":"\u2713 Held up","Inconclusive":"Inconclusive","Reversed":"Reversed","Detected, not attributable":"Unattributed"};
+const C=D.claims;let sel="H5";
+const f=(k,x)=>{const[u,d]=UN[C[k].unit];return sg(x,d)};const rng=(k,c)=>`${f(k,c[0])}${UN[C[k].unit][0][0]==='%'?'':' '}${UN[C[k].unit][0]}, 95% interval ${f(k,c[1])} to ${f(k,c[2])}`;
+const order=Object.keys(C).sort((a,b)=>n(b)[0]-n(a)[0]);function n(k){const c=C[k],q=v=>v*c.claim_sign/c.sesoi,a=[q(c.lo),q(c.hi)].sort((x,y)=>x-y);return[q(c.est),...a]}
+function forest(){const nar=$("forest").clientWidth<560,rh=nar?58:42,top=26,H=top+rh*8+30,[s,W]=svg("forest",H);s.setAttribute("role","group");s.setAttribute("aria-label","Eight claims with 95% intervals");
+ const L=nar?14:232,R=W-(nar?14:104),x=v=>L+(v+2.7)/(4.9)*(R-L);
+ const rows=order.map((k,i)=>{const g=el(s,"g",{class:"row",tabindex:0,role:"button","aria-pressed":k===sel,"aria-label":`${INFO[k][0]}: ${SHORT[C[k].verdict]}`});el(g,"rect",{class:"hit",x:0,y:top+i*rh,width:W,height:rh-2,rx:6});return g});
+ for(const v of[-2,-1,0,1,2]){el(s,"line",{x1:x(v),x2:x(v),y1:top,y2:top+rh*8,stroke:v===0?"var(--gray)":"var(--line)","pointer-events":"none"});if(v!==1)el(s,"text",{x:x(v),y:H-12,"text-anchor":"middle"},v<0?"\u2212"+-v:v)}
+ el(s,"line",{x1:x(1),x2:x(1),y1:top,y2:top+rh*8,stroke:"var(--mut)","stroke-width":1.5,"stroke-dasharray":"6 4","pointer-events":"none"});el(s,"text",{x:x(1),y:H-12,"text-anchor":"middle"},"1");el(s,"text",{x:x(1),y:15,"text-anchor":"middle"},"big enough to matter: 1");
+ order.forEach((k,i)=>{const[e,a,b]=n(k),y=top+i*rh+(nar?40:rh/2),g=rows[i],col=C[k].verdict==="Supported"?"var(--s1)":"var(--gray)";g.style.color=col;
+ s.append(g);el(g,"line",{x1:x(a),x2:x(b),y1:y,y2:y,stroke:col,"stroke-width":2,"stroke-linecap":"round"});el(g,"circle",{cx:x(e),cy:y,r:5.5,fill:col,stroke:"var(--bg)","stroke-width":2});
+ el(g,"text",{class:"k",x:nar?8:8,y:nar?y-20:y+5,style:"font-size:14.5px"},INFO[k][0]);el(g,"text",{class:C[k].verdict==="Supported"?"k":"",x:W-6,y:nar?y-20:y+5,"text-anchor":"end"},SHORT[C[k].verdict]);
+ hover(g,`${INFO[k][0]}: ${rng(k,[C[k].est,C[k].lo,C[k].hi])}`);const go=()=>{sel=k;rows.forEach((r,j)=>r.setAttribute("aria-pressed",order[j]===k));detail()};g.onclick=go;g.onkeydown=v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();go()}}})}
+function detail(){const c=C[sel],i=INFO[sel],o=[["Claim",i[1]],["Who says it",i[2]],["Test",i[3]],["Result",rng(sel,[c.est,c.lo,c.hi])],["Needed",`At least ${f(sel,c.sesoi*c.claim_sign)} to matter`],["p value",c.holm<1e-4?"Under 0.0001, even after correcting for eight tests":`${c.p.toFixed(2)}, or ${c.holm.toFixed(2)} after correcting for eight tests`]];
+ if(c.second)o.push(["Second build",rng(sel,c.second)]);o.push(["Verdict",c.verdict+"."]);const d=$("detail");d.innerHTML="";const h=document.createElement("h3");h.textContent=i[0];const l=document.createElement("dl");o.forEach(([a,b])=>{const t=document.createElement("dt"),v=document.createElement("dd");t.textContent=a;v.textContent=b;l.append(t,v)});d.append(h,l)}
+let raw=false;const B=D.X.bins;
+function gex(){const v=raw?B.raw:B.resid,H=270,[s,W]=svg("gex",H);s.setAttribute("aria-label","Next-day volatility by GEX quintile");const L=44,R=W-8,T=26,Bm=H-46,mx=raw?20:20,mn=raw?0:-20,y=q=>T+(mx-q)/(mx-mn)*(Bm-T);
+ for(const t of raw?[0,5,10,15,20]:[-20,-10,0,10,20]){el(s,"line",{x1:L,x2:R,y1:y(t),y2:y(t),stroke:t===0?"var(--gray)":"var(--line)"});el(s,"text",{x:L-8,y:y(t)+4,"text-anchor":"end"},(raw?t:sgn0(t))+"%")}
+ v.forEach((q,i)=>{const bw=24,cx=L+(i+.5)*(R-L)/5,y0=y(0),y1=y(q),up=y1<y0,h=Math.abs(y1-y0),r=Math.min(4,h);const p=up?`M${cx-bw/2} ${y0}V${y1+r}q0 ${-r} ${r} ${-r}h${bw-2*r}q${r} 0 ${r} ${r}V${y0}Z`:`M${cx-bw/2} ${y0}V${y1-r}q0 ${r} ${r} ${r}h${bw-2*r}q${r} 0 ${r} ${-r}V${y0}Z`;
+ el(s,"path",{d:p,fill:"var(--s1)"});if(i===0||i===4)el(s,"text",{class:"k",x:cx,y:up?y1-7:y1+17,"text-anchor":"middle"},raw?q.toFixed(1)+"%":sg(q,0)+"%");el(s,"text",{x:cx,y:H-24,"text-anchor":"middle"},["Lowest","2","3","4","Highest"][i]);
+ const t=el(s,"rect",{x:L+i*(R-L)/5,y:T,width:(R-L)/5,height:Bm-T,fill:"transparent"});hover(t,raw?`Quintile ${i+1}: next-day volatility ${q.toFixed(1)}% annualised, typical VIX ${B.vix[i].toFixed(1)}`:`Quintile ${i+1}: ${sg(q,1)}% versus what VIX and past volatility predict`)});
+ el(s,"text",{x:(L+R)/2,y:H-5,"text-anchor":"middle"},"GEX, lowest fifth of days to highest");
+ $("gexcap").textContent=raw?"Next-day SPY volatility from the high-low range, annualised, 2018 to 2026. Most of this gap is also in VIX.":"Next-day volatility compared with what past volatility and VIX predict, by the part of GEX they do not explain. 2018 to 2026.";
+ $("bAdj").setAttribute("aria-pressed",!raw);$("bRaw").setAttribute("aria-pressed",raw)}
+const sgn0=t=>t===0?"0":sg(t,0);
+const A=D.X.attacks,AT=[["Starting model",A.baseline_sq],["Signal one day late",D.k5.lag],["+ ghost book",A.A3_sq_given_ghost],["+ past returns, VIX term structure",D.k5.price],["+ volume, VVIX, SKEW, VIX9D, down days",A.A1_sq],["Everything at once",A.A3_all_sq]];
+function bars(id,rows,fmt,min,max,ticks,lab){const nar=$(id).clientWidth<560,rh=nar?50:36,H=rh*rows.length+30,[s,W]=svg(id,H);s.setAttribute("aria-label",lab);const L=nar?8:270,R=W-(nar?8:14),x=v=>L+(v-min)/(max-min)*(R-L);
+ for(const t of ticks){el(s,"line",{x1:x(t),x2:x(t),y1:0,y2:rh*rows.length,stroke:t===0?"var(--gray)":"var(--line)"});el(s,"text",{x:x(t),y:H-8,"text-anchor":"middle"},fmt(t))}return[s,W,x,rh,nar]}
+function atk(){const[s,W,x,rh,nar]=bars("atk",AT,t=>sgn0(t)+"%",-11,1,[-10,-5,0],"H5 estimate under added controls");AT.forEach(([l,v],i)=>{const y=i*rh+(nar?36:rh/2);el(s,"text",{class:"k",x:0,y:nar?y-16:y+5},l);el(s,"line",{x1:x(v.lo),x2:x(v.hi),y1:y,y2:y,stroke:"var(--s1)","stroke-width":2,"stroke-linecap":"round"});el(s,"circle",{cx:x(v.est),cy:y,r:5.5,fill:"var(--s1)",stroke:"var(--bg)","stroke-width":2});const h=el(s,"rect",{x:0,y:i*rh,width:W,height:rh,fill:"transparent"});hover(h,`${l}: ${sg(v.est,1)}%, 95% interval ${sg(v.lo,1)} to ${sg(v.hi,1)}`)})}
+function van(){const v=D.X.S6,r=[["Real vanna exposure",v.real],["Shuffled exposure, average",v.shuffled_mean],["VIX change alone",v.vix_only]],[s,W,x,rh,nar]=bars("van",r,t=>Math.round(t*100)+"%",0,.8,[0,.2,.4,.6,.8],"Share of same-day moves explained");r.forEach(([l,q],i)=>{const y=i*rh+(nar?36:rh/2),x1=x(q);el(s,"text",{class:"k",x:0,y:nar?y-14:y+5},l);el(s,"path",{d:`M${x(0)} ${y-8}H${x1-4}q4 0 4 4v8q0 4 -4 4H${x(0)}Z`,fill:i===0?"var(--s1)":"var(--gray)"});el(s,"text",{class:"k",x:x1+7,y:y+5},Math.round(q*100)+"%");const h=el(s,"rect",{x:0,y:i*rh,width:W,height:rh,fill:"transparent"});hover(h,i===1?`Middle 95% of shuffles: ${Math.round(v.shuffled_lo*100)}% to ${Math.round(v.shuffled_hi*100)}%`:`${l}: ${(q*100).toFixed(1)}%`)})}
+const byY={};D.weeks.forEach(([y,t,r])=>{const o=byY[y]??=[[0,0,0],[0,0,0],[0,0,0]];o[t][0]++;o[t][1]+=r;o[t][2]+=r*r});
+function stat(a,b){const S=[[0,0,0],[0,0,0],[0,0,0]];for(let y=a;y<=b;y++)if(byY[y])for(let t=0;t<3;t++)for(let j=0;j<3;j++)S[t][j]+=byY[y][t][j];const m=S.map(q=>[q[1]/q[0],(q[2]-q[1]*q[1]/q[0])/(q[0]-1)/q[0],q[0]]);return[1,2].map(t=>{const d=m[t][0]-m[0][0],e=1.96*Math.sqrt(m[t][1]+m[0][1]);return{d,lo:d-e,hi:d+e,t:d/(e/1.96),n:m[t][2]}})}
+let hunted=0;
+function era(){let a=+$("y0").value,b=+$("y1").value;if(b-a<2){if(document.activeElement===$("y0")){b=Math.min(2026,a+2);a=b-2}else{a=Math.max(1983,b-2);b=a+2}$("y0").value=a;$("y1").value=b}$("o0").textContent=a;$("o1").textContent=b;
+ const q=stat(a,b),H=130,[s,W]=svg("era",H);s.setAttribute("aria-label","OPEX week and the week after, difference from other weeks");const nar=W<520,L=nar?8:170,R=W-10,x=v=>L+(Math.max(-250,Math.min(250,v))+250)/500*(R-L);for(const t of[-200,-100,0,100,200]){el(s,"line",{x1:x(t),x2:x(t),y1:0,y2:100,stroke:t===0?"var(--gray)":"var(--line)"});el(s,"text",{x:x(t),y:120,"text-anchor":"middle"},sgn0(t))}
+ ["OPEX week","Week after"].forEach((l,i)=>{const v=q[i],y=nar?i*50+36:i*50+26;el(s,"text",{class:"k",x:0,y:nar?y-15:y+5},l);el(s,"line",{x1:x(v.lo),x2:x(v.hi),y1:y,y2:y,stroke:i?"var(--s2)":"var(--s1)","stroke-width":2,"stroke-linecap":"round"});el(s,"circle",{cx:x(v.d),cy:y,r:5.5,fill:i?"var(--s2)":"var(--s1)",stroke:"var(--bg)","stroke-width":2});const h=el(s,"rect",{x:0,y:i*50,width:W,height:50,fill:"transparent"});hover(h,`${l}: ${sg(v.d,0)} bp, 95% interval ${sg(v.lo,0)} to ${sg(v.hi,0)}, ${v.n} weeks`)});
+ const say=v=>`${sg(v.d,0)} bp (${sg(v.lo,0)} to ${sg(v.hi,0)})`;let m=`${a} to ${b}. OPEX week: ${say(q[0])}. Week after: ${say(q[1])}.`;if(hunted)m+=` I got this by searching ${hunted} windows and keeping the best. On its own it looks like evidence. That is why the dates were fixed first.`;$("eraread").textContent=m}
+$("y0").oninput=$("y1").oninput=()=>{hunted=0;era()};$("reset").onclick=()=>{hunted=0;$("y0").value=2009;$("y1").value=2026;era()};
+$("hunt").onclick=()=>{let best=-9,w=0,c=0;for(let a=1983;a<=2022;a++)for(let b=a+4;b<=2026;b++){c++;const q=stat(a,b),t=q[0].t;if(t>best){best=t;w=[a,b]}}hunted=c;$("y0").value=w[0];$("y1").value=w[1];era()};
+$("bAdj").onclick=()=>{raw=false;gex()};$("bRaw").onclick=()=>{raw=true;gex()};
+const h5=C.H5,o=D.k5.oos;$("gexp").textContent=`When GEX is 1 sd higher, next-day volatility comes in ${Math.abs(h5.est).toFixed(0)}% lower than VIX and past volatility predict. All of this is after the 2017 paper that made the claim. My own estimate from SPY options agrees. In live-style forecasts, adding GEX raised R\u00b2 from ${(o.r2_base*100).toFixed(1)}% to ${(o.r2_gex*100).toFixed(1)}%. Real, and modest.`;
+$("atkp").textContent=`The ghost book did predict volatility, so part of GEX really is price history. But real positions kept adding information next to it. With everything thrown in, the effect fell from ${Math.abs(A.baseline_sq.est).toFixed(1)}% to ${Math.abs(A.A3_all_sq.est).toFixed(1)}%. I would quote the range, not the first number.`;
+const s5=D.X.S5.naive.alone;$("cftc").textContent=`If the assumption were right, dealers should add futures when the model says they need to. The link was ${sg(s5.est,2)}, with a 95% interval of ${sg(s5.lo,2)} to ${sg(s5.hi,2)}. That is slightly the wrong way and not significant. The two alternative sign assumptions did no better. The report mixes in plenty of other dealer business, so this is a failure to confirm, not a refutation.`;
+const K=D.known["H4 finds a planted effect"];$("known").textContent=`Seven nulls could also mean broken code. So I planted fake effects in the real data. The charm test caught a 5 bp effect ${Math.round(K["5 bp per sd"]*100)}% of the time and raised a false alarm ${Math.round(K["0 bp per sd"]*100)}% of the time.`;
+$("tab").innerHTML="<thead><tr><th>Claim</th><th class=n>First build</th><th class=n>Second build</th><th class=n>Observations</th></tr></thead><tbody>"+Object.keys(C).map(k=>{const c=C[k];return`<tr><td>${INFO[k][0]}</td><td class=n>${f(k,c.est)} (${f(k,c.lo)}, ${f(k,c.hi)})</td><td class=n>${c.second?`${f(k,c.second[0])} (${f(k,c.second[1])}, ${f(k,c.second[2])})`:"not rebuilt"}</td><td class=n>${c.n.toLocaleString("en")}</td></tr>`}).join("")+"</tbody>";
+function all(){forest();gex();atk();van();era()}all();detail();let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){rw=innerWidth;all()}});
+</script></body></html>

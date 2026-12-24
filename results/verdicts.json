@@ -1,0 +1,42 @@
+{
+ "H1": {
+  "verdict": "Ruled out at the size that matters",
+  "kills": {}
+ },
+ "H2": {
+  "verdict": "Inconclusive",
+  "kills": {}
+ },
+ "H3": {
+  "verdict": "Inconclusive",
+  "kills": {}
+ },
+ "H4": {
+  "verdict": "Ruled out at the size that matters",
+  "kills": {}
+ },
+ "H5": {
+  "verdict": "Supported",
+  "kills": {
+   "1 lag": true,
+   "2 dealer sign": true,
+   "3 price-only stand-in": true,
+   "4 second source": true,
+   "5 regimes": true,
+   "7 out of sample": true
+  },
+  "extra_attacks_survived": true
+ },
+ "H6": {
+  "verdict": "Inconclusive",
+  "kills": {}
+ },
+ "H7": {
+  "verdict": "Inconclusive",
+  "kills": {}
+ },
+ "H8": {
+  "verdict": "Ruled out at the size that matters",
+  "kills": {}
+ }
+}
