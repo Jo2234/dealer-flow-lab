@@ -41,3 +41,5 @@ Read the terms table in `docs/data.md` before running `make data`.
 On 25 December 2026 a fresh clone reproduced every verdict and sample size. Yahoo revises its files slightly, so expect tiny differences in later digits.
 
 Built with Claude as the research agent. Lab notes, not financial advice.
+
+Code is under the MIT licence. It does not cover the downloaded data, which stays under each source's terms.
