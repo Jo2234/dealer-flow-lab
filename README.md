@@ -35,7 +35,7 @@ Needs [uv](https://docs.astral.sh/uv/), about 1.5 GB of free downloads, no accou
     make results   # a couple of minutes
     make test site
 
-SqueezeMetrics, Yahoo, Cboe and HistData files are not in the repo and should not be redistributed. `site/index.html` embeds weekly S&P 500
-returns derived from Cboe's file. Check Cboe's terms before putting the page online.
+No downloaded data is in the repo, and the page carries only summary statistics. Several sources restrict automated downloads or reuse.
+Read the terms table in `docs/data.md` before running `make data`.
 
 Built with Claude as the research agent. Lab notes, not financial advice.

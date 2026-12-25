@@ -19,6 +19,20 @@ Checked 24 December 2026. Nothing paid, no accounts.
    Taken at its word, every summer "last half hour" would have been the wrong hour.
 3. **Saturday expiries.** Until 2015 monthly options were dated Saturday. Unfixed, dead contracts count as live on OPEX Friday with enormous gamma.
 
+## Terms
+
+Read on 25 December 2026. My reading, not legal advice.
+
+| Source | What the terms say | Here |
+|---|---|---|
+| [Cboe](https://www.cboe.com/terms/) | One copy for personal, non-commercial use. No publishing or derivative works without written consent | No price or return series in the repo. Published numbers are summary statistics |
+| [SqueezeMetrics](https://squeezemetrics.com/monitor/terms) | No systematic retrieval to build a collection or database without permission. Silent on derived results | One CSV, downloaded once, not included |
+| [Yahoo](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html) | No automated collection without permission. No redistribution | `fetch.py` does automate this. Not included |
+| [HistData](https://www.histdata.com/f-a-q/) | No licence found. Sells FTP access for bulk downloads | `fetch.py` automates the free download. Not included |
+| [Option chains](https://github.com/lambdaclass/options_portfolio_backtester/blob/master/data/DATA_NOTICE.md) | Shared for research and education. No licence claimed over the data | Not included |
+| [Ken French](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) | Summary statistics and charts allowed. No redistribution | Not included |
+| S&P Dow Jones | Terms page could not be read | Not checked |
+
 ## What free data cannot support
 
 - Who holds what. Cboe's open/close data is paid. The dealer sign stays an assumption.
