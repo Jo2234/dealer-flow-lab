@@ -38,4 +38,6 @@ Needs [uv](https://docs.astral.sh/uv/), about 1.5 GB of free downloads, no accou
 No downloaded data is in the repo, and the page carries only summary statistics. Several sources restrict automated downloads or reuse.
 Read the terms table in `docs/data.md` before running `make data`.
 
+On 25 December 2026 a fresh clone reproduced every verdict and sample size. Yahoo revises its files slightly, so expect tiny differences in later digits.
+
 Built with Claude as the research agent. Lab notes, not financial advice.

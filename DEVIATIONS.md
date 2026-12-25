@@ -16,5 +16,5 @@
    verdict becomes "useful forecast, not evidence about dealers". The preregistered verdict is shown either way.
 
 4. **Git history (25 December 2026, before the first push).** The first four commits were rewritten to swap a private email for a GitHub address
-   and to leave out a built page holding weekly S&P 500 returns. Hashes changed, so the preregistration commit went from `ca4b677` to `a7d7e2d`.
-   `PREREGISTRATION.md`, the code, the results and the commit dates did not change. The dates were always my own clock, not outside proof.
+   and to leave out lists of weekly and intraday returns from a built page and `results/primary.json`. Hashes changed, so the preregistration commit went from `ca4b677` to `a7d7e2d`.
+   `PREREGISTRATION.md`, the code, every estimate and the commit dates did not change. The dates were always my own clock, not outside proof.

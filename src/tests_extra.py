@@ -93,7 +93,7 @@ def s6(d):
 if __name__ == "__main__":
     d = daily(); full = h6(d, "2011-05-01", "2025-12-31")
     R = dict(attacks=attacks(d), bins=bins(d), white_paper=white_paper(d), S1=s1(d), S2=s2(), S3=s3(d),
-             S4=dict(neg={k: v for k, v in full.items() if k not in ("kill", "points")}, pos=full["kill"]["positive_gamma"], diff=full["kill"]["difference"], own=full["kill"]["own_spy"], in_paper=h6(d, "2011-05-01", "2020-05-31")["est"]), S5=s5(d), S6=s6(d))
+             S4=dict(neg={k: v for k, v in full.items() if k != "kill"}, pos=full["kill"]["positive_gamma"], diff=full["kill"]["difference"], own=full["kill"]["own_spy"], in_paper=h6(d, "2011-05-01", "2020-05-31")["est"]), S5=s5(d), S6=s6(d))
     json.dump(R, open(ROOT / "results/extra.json", "w"), indent=1, default=float)
     def show(k, v, ind=0):
         if isinstance(v, dict) and "est" in v: print(" " * ind + f"{k:22s} {v['est']:8.3f} [{v['lo']:.3f},{v['hi']:.3f}] t={v['t']:.2f} n={v['n']}")

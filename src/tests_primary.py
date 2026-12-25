@@ -59,8 +59,7 @@ def h12(d, a="2009-01-01", b="2026-12-31"):
         q = rec(r, "x", 1e4)
         out[k] = dict(q, unit="bp/week", mean_hit=w[o].mean() * 1e4, mean_other=w[base].mean() * 1e4,
             kill=dict(placebo_beats=float((sg * P[:, j] < sg * q["est"]).mean()), halves=half(o),
-                      ex_covid=rec(week_diff(w[cov], o[cov], base[cov]), "x", 1e4), cost=cost(sg * w[o], 1)),
-            weeks=dict(hit=(w[o] * 1e4).round(1).tolist(), other=(w[base] * 1e4).round(1).tolist()))
+                      ex_covid=rec(week_diff(w[cov], o[cov], base[cov]), "x", 1e4), cost=cost(sg * w[o], 1)))
     return out
 
 # ---------- daily signal tests ----------
@@ -142,7 +141,7 @@ def h6(d, a="2020-06-01", b="2025-12-31"):
         lag=slope(per & (G2 < 0)), own_spy=slope(per & (own < cut)), high_vix_instead=slope(per & hv),
         high_vix_positive_gamma=slope(per & hv & (G >= 0)),
         halves=[slope(per & (G < 0) & (t.index < mid))["est"], slope(per & (G < 0) & (t.index >= mid))["est"]],
-        cost=cost(pnl, 1)), points=dict(x=(t.rod[per & (G < 0)] * 1e4).round(1).tolist(), y=(t.lh[per & (G < 0)] * 1e4).round(1).tolist()))
+        cost=cost(pnl, 1)))
 
 # ---------- pinning ----------
 def pin_rows(t, win=0.015):

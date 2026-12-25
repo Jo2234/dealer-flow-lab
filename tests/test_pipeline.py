@@ -64,3 +64,11 @@ def test_verdict_rules():
     assert decide("x", {**v, "holm": .01, "est": -4})[0] == "Reversed"
     bad = {"halves": [1, 2], "lag": dict(est=1, p=.3)}
     assert decide("x", {**v, "holm": .01, "est": 4, "kill": bad})[0] == "Detected, not attributable"
+
+def test_nothing_published_carries_a_return_series():
+    import json
+    from prices import ROOT
+    def longest(o): return max([len(o) if isinstance(o, list) else 0, *map(longest, o.values() if isinstance(o, dict) else o)]) if isinstance(o, (dict, list)) else 0
+    page = (ROOT / "site/index.html").read_text(); data = json.JSONDecoder().raw_decode(page, page.index("const D=") + 8)[0]
+    assert longest(data) <= 10
+    for f in (ROOT / "results").glob("*.json"): assert longest(json.load(open(f))) <= 10, f.name
