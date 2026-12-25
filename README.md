@@ -2,7 +2,7 @@
 
 I tested eight popular vanna, charm and dealer gamma claims. One held up.
 
-**Read it:** open `site/index.html`. It is one local file and needs no server.
+**Read it:** [jo2234.github.io/dealer-flow-lab](https://jo2234.github.io/dealer-flow-lab/), or open `site/index.html` locally. It is one file and needs no server.
 
 | Claim | Verdict | Estimate, 95% interval | Size that matters |
 |---|---|---|---|
